@@ -1,7 +1,7 @@
 # Operations — deployment, rollback, branch protection
 
 ## Deploy on Render (free tier) — see HOSTING.md
-`render.yaml` is a ready Blueprint: 9 free Docker web services from this repo.
+`render.yaml` is a ready Blueprint: ONE free Docker web service (`rtcs-dashboards`) running the unified multipage app — all 9 dashboards behind one URL (see HOSTING.md).
 New → Blueprint in Render, apply, done. Free services spin down after ~15 min
 idle (cold start ~30–60 s); delete services you don't need to save instance hours.
 Vercel cannot run these apps (no long-running Streamlit/WebSocket servers).
@@ -29,18 +29,18 @@ docker compose up -d --build    # redeploy
 for p in 8501 8502 8503 8504 8505 8506 8507 8508 8509; do curl -sf http://localhost:$p/healthz || exit 1; done
 ```
 
-## Branch protection (blocked by plan, ready to enable)
-Private repos on the free plan cannot use branch protection or rulesets
-(API returns 403 "Upgrade to GitHub Pro or make this repository public").
-Attempted 2026-12-13 via REST (both endpoints). When on Pro — or if the repo
-goes public — apply:
+## Branch protection (enabled)
+Enabled 2026-12-13 after making the repo public (free-plan private repos are
+plan-gated — both protection and rulesets returned 403 "Upgrade to GitHub Pro").
+Current settings: required status checks `test (3.11)` + `test (3.12)`, strict
+(branch must be up to date), enforce_admins=false (owner can still push directly;
+PRs from others are gated). To change via API:
 ```bash
 curl -X PUT https://api.github.com/repos/ARtoRiAs10/Real-Time_Control_System/branches/main/protection \
   -H "Authorization: token $TOKEN" -d '{"required_status_checks":{"strict":true,
   "contexts":["test (3.11)","test (3.12)"]},"enforce_admins":false,
   "required_pull_request_reviews":null,"restrictions":null}'
 ```
-Until then CI is advisory: check the green run before merging.
 
 ## Hardware path (CAN)
 `03_can_bus_diagnostics/hardware_interface.py` provides the transport seam:

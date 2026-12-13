@@ -15,7 +15,11 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parent.parent
-APPS = sorted((ROOT / "real_time_control_systems").glob("*/streamlit_app.py"))
+APPS = [
+    ROOT / "streamlit_app.py",  # unified multipage entry point
+    *sorted((ROOT / "pages").glob("*.py")),  # multipage wrappers (exec the project apps)
+    *sorted((ROOT / "real_time_control_systems").glob("*/streamlit_app.py")),  # standalone apps
+]
 
 
 def main():
@@ -25,7 +29,7 @@ def main():
         at = AppTest.from_file(str(app), default_timeout=120).run()
         errors = [str(e.value) for e in at.exception]
         status = "FAIL" if errors else "OK"
-        print(f"{status} {app.parent.name} ({time.time() - t0:.1f}s)")
+        print(f"{status} {app.relative_to(ROOT)} ({time.time() - t0:.1f}s)")
         for err in errors:
             print(f"     {err}")
             failures.append((app, err))

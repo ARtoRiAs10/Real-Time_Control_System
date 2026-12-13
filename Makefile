@@ -29,6 +29,7 @@ list:
 	@python3 tools/run_simulation.py --list
 
 dashboards:
+	@echo "streamlit run streamlit_app.py  # unified: all 9 dashboards, one URL"
 	@for app in $$(find real_time_control_systems -name "streamlit_app.py" | sort); do \
 		echo "streamlit run $$app"; done
 

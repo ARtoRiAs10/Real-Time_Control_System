@@ -64,3 +64,9 @@ band of their v1.1.0 baselines (largest: kalman_nav 27.71 → 23.68 ms mean,
 - Deployment: `docker compose up --build` — **9/9 services `/healthz` 200** (was: single container verified).
 - CAN/GPS correctness fixes are behaviour changes locked by new tests (16-bit RPM round-trip to 6,500 rpm; GPS velocity = beta·residual/dt), not perf changes; no runtime delta claimed.
 - Branch protection: attempted via API, 403 plan-gated (documented in OPERATIONS.md).
+
+## v1.4.0 — public repo + unified app
+- Boot gate extended: **19/19** scripts execute cleanly (unified root + 9 multipage wrappers + 9 standalone apps), up from 9/9.
+- Tests **44 → 49** (unified-app structure, session-key uniqueness, Render/Streamlit-Cloud config guards). Coverage unchanged in substance (no new core statements; wrappers are Streamlit entry points).
+- Hosting footprint: 9 free services → **1 free service** (unified app); Docker image verified on injected `$PORT` (200) and default port (200).
+- Branch protection: enabled post-publication via API (required `test (3.11)`/`test (3.12)`).

@@ -23,8 +23,8 @@ with st.sidebar:
     seed = st.number_input("Random seed", value=1, step=1)
     run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
 
-if "df" not in st.session_state or run:
-    st.session_state.df, st.session_state.alarms = simulate_plant(
+if "plant_df" not in st.session_state or run:
+    st.session_state.plant_df, st.session_state.alarms = simulate_plant(
         duration_min=duration,
         temp_setpoint=temp_sp,
         pressure_setpoint=pressure_sp,
@@ -33,7 +33,7 @@ if "df" not in st.session_state or run:
         seed=int(seed),
     )
 
-df, alarms = st.session_state.df, st.session_state.alarms
+df, alarms = st.session_state.plant_df, st.session_state.alarms
 
 
 def status_light(value, tag):

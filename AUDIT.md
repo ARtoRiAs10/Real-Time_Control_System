@@ -60,3 +60,10 @@ tests 27 passed | coverage 92% cores | build/run: 7/7 CLIs exit 0, dashboard /he
 - Deployment: docker compose all 9 services health-verified; OPERATIONS.md runbook (deploy/rollback/branch-protection payload).
 - Branch protection: API 403 (GitHub Pro required for private repos) for both protection and rulesets — documented, not silently skipped.
 - Gates after: lint 0 | mypy clean | tests 44 passed | coverage 91% (598 stmts) | boot 9/9 | docker 9/9 health 200 | 9/9 CLIs OK.
+
+## Addendum — v1.4.0 public + unified hosting
+- Repo made public after full-history secret scan (clean). Branch protection then applied via API (required CI checks, strict) — previously plan-blocked.
+- Multipage session-collision bug found & fixed pre-emptively: 5 apps shared session_state key "df"; renamed to per-app keys, guarded by tests.
+- Unified app (root + pages/ wrappers) boot-verified: boot suite 19/19 (root + wrappers + standalone).
+- Dockerfile packaging bug caught by test build: root app/pages/.streamlit weren't COPYed — fixed, image verified serving /healthz 200 on injected $PORT.
+- Gates after: lint 0 | mypy clean | tests 49 passed | boot 19/19 | docker unified 200 | CI green.

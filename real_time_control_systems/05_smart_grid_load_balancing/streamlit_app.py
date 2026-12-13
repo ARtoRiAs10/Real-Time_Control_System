@@ -24,8 +24,8 @@ with st.sidebar:
     seed = st.number_input("Random seed", value=11, step=1)
     run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
 
-if "df" not in st.session_state or run:
-    st.session_state.df = simulate_grid(
+if "grid_df" not in st.session_state or run:
+    st.session_state.grid_df = simulate_grid(
         duration_hr=duration,
         seed=int(seed),
         battery_capacity_kwh=battery_cap,
@@ -35,7 +35,7 @@ if "df" not in st.session_state or run:
         n_consumers=n_consumers,
     )
 
-df = st.session_state.df
+df = st.session_state.grid_df
 dt_hr = df.t_hr.iloc[1] - df.t_hr.iloc[0]
 
 c1, c2, c3, c4 = st.columns(4)

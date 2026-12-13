@@ -1,49 +1,52 @@
-# Hosting — Vercel vs Render (free tier)
+# Hosting — one link for all 9 dashboards (free tiers)
+
+The repo now contains a **unified multipage Streamlit app** (`streamlit_app.py`
++ `pages/01…09_*.py` wrappers that execute each project's dashboard unchanged).
+One deployment = one URL, sidebar navigation between all 9 dashboards.
+Standalone per-project apps still work (`streamlit run <project>/streamlit_app.py`).
 
 ## Verdict
 
-| Platform | Streamlit dashboards? | Why |
+| Platform | Works? | Shape |
 |---|---|---|
-| **Vercel** | ❌ No | Vercel hosts serverless functions / static + frontend apps. A Streamlit app is a long-running Python WebSocket server — that model doesn't run there. (A static landing page linking out could live on Vercel, but the dashboards themselves cannot.) |
-| **Render (free)** | ✅ Yes | Native Docker web services. This repo ships a ready Blueprint (`render.yaml`): 9 free web services, one per dashboard. |
-| Hugging Face Spaces (free) | ✅ Yes | Native Streamlit runtime; needs the code pushed to a Space repo per app (or one multipage Space). Sleeps after inactivity. |
-| Streamlit Community Cloud (free) | ✅ Yes | Native Streamlit hosting, best free UX — but free apps are from **public** repos; this repo is private, so treat as an option only if you make it public. |
+| **Streamlit Community Cloud (free)** | ✅ Recommended | Repo is now **public** → deploy `streamlit_app.py` from `main`. Root `requirements.txt` + `.streamlit/config.toml` are already Community-Cloud-ready. |
+| **Render (free)** | ✅ | `render.yaml` = **one** free Docker web service (`rtcs-dashboards`) running the unified app. |
+| Hugging Face Spaces (free) | ✅ | Push this repo (or the app files) to a Space with the Streamlit SDK; sleeps after inactivity. |
+| **Vercel** | ❌ No | Serverless/frontend platform; cannot run a long-running Streamlit WebSocket server. At most a static landing page linking to the deployed app. |
 
-## Render free tier — deploy in ~5 minutes
+## Option A — Streamlit Community Cloud (free, ~2 minutes, needs your login)
 
-1. Push this repo (done — `main` is current).
-2. In Render: **New → Blueprint**, connect `ARtoRiAs10/Real-Time_Control_System`
-   (grant the Render GitHub App access to this private repo when prompted).
-3. Render reads `render.yaml` and proposes 9 services (`rtcs-*`, plan: **free**,
-   runtime: Docker). **Apply.**
-4. Each service builds the same image (`Dockerfile`) and starts its dashboard with
-   `streamlit run <app> --server.port=$PORT` (Render injects `$PORT`; the
-   Dockerfile also defaults to 8501 locally). Health check: `/healthz`.
-5. Open e.g. `https://rtcs-mpc.onrender.com` — first load cold-starts (below).
+1. Go to <https://share.streamlit.io> and **Sign in with GitHub** (account `ARtoRiAs10`).
+2. **Create app → Deploy a public app from GitHub.**
+3. Repository: `ARtoRiAs10/Real-Time_Control_System` · Branch: `main` ·
+   Main file path: `streamlit_app.py` · App URL: your choice (e.g. `rtcs-dashboards`).
+4. **Deploy.** Streamlit Cloud installs the root `requirements.txt`
+   (numpy/pandas/streamlit/plotly) and serves
+   `https://<your-app>.streamlit.app` — all 9 dashboards in the sidebar.
 
-Local equivalent (unchanged): `docker compose up --build` → ports 8501–8509.
-See OPERATIONS.md for rollback.
+(An agent cannot do this step for you: it requires your browser GitHub OAuth
+session. Everything the deploy needs is already in the repo.)
 
-### Free-tier realities (read before relying on it)
+## Option B — Render free tier (one service)
 
-- **Spin-down:** free web services sleep after ~15 min without traffic and take
-  ~30–60 s to wake (image pull + Streamlit boot). Fine for demos/portfolio clicks.
-- **Instance hours:** free services have a monthly instance-hour allowance.
-  **Delete blueprint services you don't need** (Render dashboard → service → ⋯ →
-  Delete) — e.g. keep only `rtcs-mpc` + `rtcs-flight-controller` and add the rest later.
-- **Resources:** free = 512 MB RAM / shared CPU per service. All 9 dashboards were
-  boot-tested within this class locally (MPC is the heaviest: 200 candidates ×
-  horizon-20 rollouts, still ~57 ms/sim). Avoid raising MPC candidates to the max
-  slider on free if you also open the other dashboards.
-- **No persistent disk / no secrets needed:** the apps are stateless simulations;
-  nothing to configure. Private-repo access is handled by the GitHub App grant in step 2.
-- **Custom domains** are available on Render; TLS is automatic on `*.onrender.com`.
+1. Render → **New → Blueprint** → connect this (now public) repo.
+2. Apply the Blueprint: one free Docker service `rtcs-dashboards` from
+   `render.yaml`; it runs `streamlit run streamlit_app.py --server.port=$PORT`
+   with health check `/healthz`. URL: `https://rtcs-dashboards.onrender.com`.
 
-## Alternative: one service instead of nine
+Free-tier realities: services spin down after ~15 min idle (cold start
+~30–60 s), monthly instance-hour allowance, 512 MB RAM / shared CPU. The
+unified app is one process — MPC is the heaviest page (~57 ms per sim at
+defaults) and fits comfortably. Stateless: no disk/secrets to configure.
 
-If free instance-hours bite, the cheapest shape is **one** Render/HF service
-running a single dashboard (pick via `dockerCommand`) — or, as a future refactor,
-merge the 9 apps into one Streamlit multipage app (`pages/`) served by one
-process. The cores are already import-safe for that (unique module names per
-project folder); the per-project `streamlit_app.py` files would become pages.
-Not done yet — say the word and it can be built (est. one session, tests included).
+## Option C — Docker anywhere / local
+
+```bash
+docker compose up --build   # unified app on :8510 + 9 standalone apps on :8501-8509
+# or single container:
+docker run -e PORT=8501 -p 8501:8501 rtcs-dashboards  # after docker build -t rtcs-dashboards .
+```
+
+All verified locally: image builds, `/healthz` 200 in both `$PORT`-injected and
+default-port modes, and all 9 dashboards + root app pass the AppTest boot suite
+(`scripts/boot_test_dashboards.py`, also in CI).

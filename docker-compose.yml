@@ -1,4 +1,9 @@
 services:
+  unified:
+    build: .
+    command: ["streamlit", "run", "streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8510", "--server.headless=true"]
+    ports: ["8510:8510"]
+    restart: unless-stopped
   flight-controller:
     build: .
     command: ["streamlit", "run", "real_time_control_systems/01_rtos_drone_flight_controller/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]

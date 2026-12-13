@@ -37,15 +37,15 @@ def load_profile(t):
     return 0.02 if t < 1.5 else load
 
 
-if "df" not in st.session_state or run:
-    st.session_state.df = simulate_motor(
+if "motor_df" not in st.session_state or run:
+    st.session_state.motor_df = simulate_motor(
         duration_s=3.0,
         pwm_hz=pwm_hz,
         target_rpm_profile=target_rpm_profile,
         load_torque_profile=load_profile,
     )
 
-df = st.session_state.df
+df = st.session_state.motor_df
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Final Speed", f"{df['actual_rpm'].iloc[-1]:.0f} RPM", f"target {rpm3} RPM")

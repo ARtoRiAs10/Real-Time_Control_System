@@ -24,8 +24,8 @@ with st.sidebar:
     seed = st.number_input("Random seed", value=42, step=1)
     run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
 
-if "df" not in st.session_state or run:
-    st.session_state.df = simulate_flight(
+if "flight_df" not in st.session_state or run:
+    st.session_state.flight_df = simulate_flight(
         duration_s=duration,
         target_roll_deg=target_roll,
         target_pitch_deg=target_pitch,
@@ -34,7 +34,7 @@ if "df" not in st.session_state or run:
         seed=int(seed),
     )
 
-df = st.session_state.df
+df = st.session_state.flight_df
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Final Roll", f"{df['fused_roll'].iloc[-1]:.2f}°", f"{df['fused_roll'].iloc[-1] - target_roll:+.2f}° err")

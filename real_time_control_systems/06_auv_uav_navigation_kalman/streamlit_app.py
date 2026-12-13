@@ -21,12 +21,12 @@ with st.sidebar:
     seed = st.number_input("Random seed", value=5, step=1)
     run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
 
-if "df" not in st.session_state or run:
-    st.session_state.df, st.session_state.wps = simulate_navigation(
+if "kalman_df" not in st.session_state or run:
+    st.session_state.kalman_df, st.session_state.wps = simulate_navigation(
         speed=speed, gps_hz=gps_hz, gps_noise_std=gps_noise, imu_accel_noise_std=imu_noise, seed=int(seed)
     )
 
-df, wps = st.session_state.df, st.session_state.wps
+df, wps = st.session_state.kalman_df, st.session_state.wps
 wps = np.array(wps)
 
 c1, c2, c3 = st.columns(3)

@@ -8,7 +8,11 @@ output is deterministic: same seed, same numbers, every run.
 ```
 Real-Time_Control_System/
 ├── README.md                    <- you are here
-├── run_all.sh                   <- one shared venv for all 9 dashboards
+├── streamlit_app.py               <- unified app: all 9 dashboards, one URL (pages/)
+├── pages/                         <- multipage wrappers (01…09)
+├── .streamlit/config.toml         <- Streamlit Cloud config
+├── render.yaml                    <- Render free single-service blueprint
+├── run_all.sh                     <- one shared venv for all 9 dashboards
 ├── tools/run_simulation.py      <- unified CLI runner (CSV/JSON export)
 ├── Makefile                     <- make test/lint/bench/smoke/dashboards
 ├── scripts/boot_test_dashboards.py <- CI: executes all 9 dashboards headlessly
@@ -18,7 +22,7 @@ Real-Time_Control_System/
 ├── requirements.txt             <- consolidated runtime deps
 ├── requirements-dev.txt         <- dev deps (pytest, ruff)
 ├── benchmarks/bench.py          <- repeatable timing harness
-├── tests/                       <- 44 tests, 91% core coverage
+├── tests/                       <- 49 tests, 91% core coverage
 └── real_time_control_systems/
     ├── 01_rtos_drone_flight_controller/   flight_controller.py   (cascaded PID + complementary filter)
     ├── 02_fpga_motor_control/             motor_control.py       (fixed-point PID @ 20 kHz PWM)
@@ -107,7 +111,7 @@ Full method, caveats and per-workload table in [BENCHMARKS.md](BENCHMARKS.md).
 | No container story | `Dockerfile` (python:3.12-slim, non-root) + `docker-compose.yml` with 9 services on ports 8501–8509 | Single image, per-service command override; verified: image builds and `/healthz` returns 200 |
 | No task shortcuts | `Makefile` (`make test/lint/bench/smoke/list/dashboards`) | Wrapping the exact CI commands locally |
 
-Tests grew **27 → 44 (+63%)** and core coverage held at **91%** while the
+Tests grew **27 → 49 (+81%)** and core coverage held at **91%** while the
 core grew 474 → 598 statements (+26%, incl. the CAN hardware transport). Runtime of the 7 original workloads
 is unchanged within noise (see BENCHMARKS.md growth section); the two new
 workloads measure 57.14 ms (MPC, 10 s sim) and 5.49 ms (BMS, 900 s sim) mean.
@@ -116,7 +120,8 @@ Run everything containerised:
 
 ```bash
 docker compose up --build     # 9 dashboards on http://localhost:8501 … 8509
-# Free hosting: Render Blueprint in render.yaml — see HOSTING.md (Vercel cannot run Streamlit)
+# Free hosting (repo is public): Streamlit Community Cloud deploy of streamlit_app.py,
+# or Render single free service via render.yaml — see HOSTING.md (Vercel cannot run Streamlit)
 make smoke                    # or: run all 9 core CLIs locally
 python tools/run_simulation.py --project mpc_control --output mpc.csv
 ```
@@ -134,7 +139,7 @@ flowchart LR
   P7[07 HMI plant<br/>PID tanks + alarms] --> D7[Streamlit dashboard]
   P8[08 MPC predictive<br/>control] --> D8[Streamlit dashboard]
   P9[09 BMS battery<br/>management] --> D9[Streamlit dashboard]
-  T[tests/ 44 tests] --> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9
+  T[tests/ 49 tests] --> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9
 ```
 
 ## Known limitations (honest scope)
@@ -151,7 +156,7 @@ flowchart LR
 - [AUDIT.md](AUDIT.md) — detection evidence, findings P1/P2, fixes, assumptions
 - [BENCHMARKS.md](BENCHMARKS.md) — before/after quality gates + runtime table and method
 - [OPERATIONS.md](OPERATIONS.md) — deploy/rollback/branch-protection runbook
-- [HOSTING.md](HOSTING.md) — Render free-tier hosting (Vercel verdict inside)
+- [HOSTING.md](HOSTING.md) — one-link free hosting: Streamlit Cloud / Render (Vercel verdict inside)
 - [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 Requirements: Python 3.10+. License: Apache-2.0 (see [LICENSE](LICENSE)).
