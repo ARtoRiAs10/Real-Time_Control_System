@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1] - Hosting-ready (Render free tier)
+- `render.yaml`: Render Blueprint with 9 free Docker web services (one per dashboard, `/healthz` checks, `$PORT`-aware command).
+- Dockerfile CMD now shell-form honoring `$PORT` (Render/Railway/Fly) with 8501 default — verified both modes serving 200.
+- `HOSTING.md`: Vercel-vs-Render verdict and free-tier realities (spin-down, instance hours, 512 MB).
+
+
 ## [1.3.0] - Completion release
 - CI now boot-tests all 9 dashboards by executing them (streamlit AppTest, `scripts/boot_test_dashboards.py`) — 9/9 clean.
 - Type gate: mypy (check_untyped_defs) over cores+tools+benchmarks+scripts+tests — clean (16 files). Streamlit apps excluded (duplicate module names).

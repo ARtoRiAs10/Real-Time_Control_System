@@ -1,0 +1,76 @@
+# Render Blueprint — 9 free Docker web services, one per dashboard.
+# Free-tier caveats (spin-down/cold starts, instance hours) in HOSTING.md.
+# Delete services you don't need in the Render dashboard to save free hours.
+services:
+  - type: web
+    name: rtcs-flight-controller
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/01_rtos_drone_flight_controller/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-motor-control
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/02_fpga_motor_control/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-can-diagnostics
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/03_can_bus_diagnostics/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-robotic-arm-ik
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/04_robotic_arm_ik/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-smart-grid
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/05_smart_grid_load_balancing/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-kalman-nav
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/06_auv_uav_navigation_kalman/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-hmi-plant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/07_industrial_hmi_dashboard/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-mpc
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/08_mpc_predictive_control/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz
+  - type: web
+    name: rtcs-bms
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: 'sh -c "streamlit run real_time_control_systems/09_bms_battery_management/streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true"'
+    healthCheckPath: /healthz

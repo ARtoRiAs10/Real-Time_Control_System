@@ -116,6 +116,7 @@ Run everything containerised:
 
 ```bash
 docker compose up --build     # 9 dashboards on http://localhost:8501 … 8509
+# Free hosting: Render Blueprint in render.yaml — see HOSTING.md (Vercel cannot run Streamlit)
 make smoke                    # or: run all 9 core CLIs locally
 python tools/run_simulation.py --project mpc_control --output mpc.csv
 ```
@@ -150,6 +151,7 @@ flowchart LR
 - [AUDIT.md](AUDIT.md) — detection evidence, findings P1/P2, fixes, assumptions
 - [BENCHMARKS.md](BENCHMARKS.md) — before/after quality gates + runtime table and method
 - [OPERATIONS.md](OPERATIONS.md) — deploy/rollback/branch-protection runbook
+- [HOSTING.md](HOSTING.md) — Render free-tier hosting (Vercel verdict inside)
 - [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 Requirements: Python 3.10+. License: Apache-2.0 (see [LICENSE](LICENSE)).

@@ -1,6 +1,12 @@
 # Operations — deployment, rollback, branch protection
 
-## Deploy (all 9 dashboards)
+## Deploy on Render (free tier) — see HOSTING.md
+`render.yaml` is a ready Blueprint: 9 free Docker web services from this repo.
+New → Blueprint in Render, apply, done. Free services spin down after ~15 min
+idle (cold start ~30–60 s); delete services you don't need to save instance hours.
+Vercel cannot run these apps (no long-running Streamlit/WebSocket servers).
+
+## Deploy locally (all 9 dashboards)
 ```bash
 docker compose up -d --build
 # flight-controller 8501 | motor-control 8502 | can-diagnostics 8503
