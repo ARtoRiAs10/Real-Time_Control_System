@@ -18,7 +18,7 @@ Real-Time_Control_System/
 ├── requirements.txt             <- consolidated runtime deps
 ├── requirements-dev.txt         <- dev deps (pytest, ruff)
 ├── benchmarks/bench.py          <- repeatable timing harness
-├── tests/                       <- 44 tests, 92% core coverage
+├── tests/                       <- 44 tests, 91% core coverage
 └── real_time_control_systems/
     ├── 01_rtos_drone_flight_controller/   flight_controller.py   (cascaded PID + complementary filter)
     ├── 02_fpga_motor_control/             motor_control.py       (fixed-point PID @ 20 kHz PWM)
@@ -107,8 +107,8 @@ Full method, caveats and per-workload table in [BENCHMARKS.md](BENCHMARKS.md).
 | No container story | `Dockerfile` (python:3.12-slim, non-root) + `docker-compose.yml` with 9 services on ports 8501–8509 | Single image, per-service command override; verified: image builds and `/healthz` returns 200 |
 | No task shortcuts | `Makefile` (`make test/lint/bench/smoke/list/dashboards`) | Wrapping the exact CI commands locally |
 
-Tests grew **27 → 44 (+63%)** and core coverage held at **92%** while the
-core grew 474 → 562 statements (+18.6%). Runtime of the 7 original workloads
+Tests grew **27 → 44 (+63%)** and core coverage held at **91%** while the
+core grew 474 → 598 statements (+26%, incl. the CAN hardware transport). Runtime of the 7 original workloads
 is unchanged within noise (see BENCHMARKS.md growth section); the two new
 workloads measure 57.14 ms (MPC, 10 s sim) and 5.49 ms (BMS, 900 s sim) mean.
 

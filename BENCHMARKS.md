@@ -60,7 +60,7 @@ band of their v1.1.0 baselines (largest: kalman_nav 27.71 → 23.68 ms mean,
 ## Completion release v1.3.0
 - Dashboard boot (new gate): **9/9 apps execute cleanly** under AppTest (was: 2 boot-verified, 7 compile-only).
 - Type gate (new): mypy `check_untyped_defs` clean over 16 files (was: no type checking).
-- Tests **39 → 44**; ruff still 0; all 9 core CLIs exit 0 (incl. new hardware_interface smoke).
+- Tests **39 → 44**; ruff still 0; coverage **91%** over 598 core statements (incl. hardware_interface.py); all 9 core CLIs exit 0.
 - Deployment: `docker compose up --build` — **9/9 services `/healthz` 200** (was: single container verified).
 - CAN/GPS correctness fixes are behaviour changes locked by new tests (16-bit RPM round-trip to 6,500 rpm; GPS velocity = beta·residual/dt), not perf changes; no runtime delta claimed.
 - Branch protection: attempted via API, 403 plan-gated (documented in OPERATIONS.md).

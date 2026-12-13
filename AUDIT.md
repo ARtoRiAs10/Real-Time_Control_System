@@ -59,4 +59,4 @@ tests 27 passed | coverage 92% cores | build/run: 7/7 CLIs exit 0, dashboard /he
 - HIL seam: hardware_interface.py DictTransport (mock) + optional python-can transport; round-trip tested.
 - Deployment: docker compose all 9 services health-verified; OPERATIONS.md runbook (deploy/rollback/branch-protection payload).
 - Branch protection: API 403 (GitHub Pro required for private repos) for both protection and rulesets — documented, not silently skipped.
-- Gates after: lint 0 | mypy clean | tests 44 passed | boot 9/9 | docker 9/9 health 200 | 9/9 CLIs OK.
+- Gates after: lint 0 | mypy clean | tests 44 passed | coverage 91% (598 stmts) | boot 9/9 | docker 9/9 health 200 | 9/9 CLIs OK.
