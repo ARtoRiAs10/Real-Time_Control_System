@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0] - Growth release
+- New projects: `08_mpc_predictive_control` (receding-horizon MPC) and `09_bms_battery_management` (Li-ion pack BMS with balancing + fault injection). Portfolio 7 → 9 projects.
+- New unified CLI runner `tools/run_simulation.py` (seed/kwargs injection, CSV/JSON export, tuple-result normalisation).
+- CSV download button added to all 9 Streamlit dashboards; new dashboards cache simulations with `st.cache_data`.
+- Docker: multi-service `Dockerfile` + `docker-compose.yml` (ports 8501-8509), verified building and serving.
+- `Makefile` with test/lint/bench/smoke/list/dashboards targets.
+- Tests 27 → 39; coverage held at 92% over 562 core statements.
+
+
 ## [1.1.0] - Production upgrade
 - Added automated test suite (27 tests, 92% coverage of the 7 core simulators).
 - Added CI (`.github/workflows/ci.yml`): ruff, compile-all, pytest+coverage, CLI smoke runs (py3.11/3.12).

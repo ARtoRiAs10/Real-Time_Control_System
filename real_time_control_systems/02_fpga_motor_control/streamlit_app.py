@@ -69,3 +69,7 @@ st.caption(
 
 with st.expander("Raw control-loop log"):
     st.dataframe(df, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", df.to_csv(index=False), file_name="motor_control.csv", mime="text/csv"
+)

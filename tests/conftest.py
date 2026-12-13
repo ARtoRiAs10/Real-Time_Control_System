@@ -19,6 +19,8 @@ MODULES = {
     "grid": "05_smart_grid_load_balancing/grid_balancer.py",
     "kalman": "06_auv_uav_navigation_kalman/kalman_nav.py",
     "plant": "07_industrial_hmi_dashboard/plant_simulator.py",
+    "mpc": "08_mpc_predictive_control/mpc_control.py",
+    "bms": "09_bms_battery_management/bms_simulator.py",
 }
 
 
@@ -62,3 +64,13 @@ def kalman():
 @pytest.fixture(scope="session")
 def plant():
     return load("plant")
+
+
+@pytest.fixture(scope="session")
+def mpc():
+    return load("mpc")
+
+
+@pytest.fixture(scope="session")
+def bms():
+    return load("bms")

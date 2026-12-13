@@ -10,7 +10,7 @@ echo "Creating shared virtual environment at $VENV_DIR ..."
 python3 -m venv "$VENV_DIR"
 source "$VENV_DIR/bin/activate"
 
-echo "Installing dependencies for all 7 projects (this may take a few minutes)..."
+echo "Installing dependencies for all projects (this may take a few minutes)..."
 find "$ROOT_DIR" -name "requirements.txt" | while read -r req; do
   python3 -m pip install -q -r "$req"
 done

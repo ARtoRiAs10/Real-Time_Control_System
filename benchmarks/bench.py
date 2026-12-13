@@ -1,4 +1,4 @@
-"""Repeatable micro-benchmarks for the 7 core simulators (no network, no Streamlit).
+"""Repeatable micro-benchmarks for the 9 core simulators (no network, no Streamlit).
 
 Usage: python benchmarks/bench.py [--repeat N]
 Modules are loaded by file path (projects are standalone scripts, not a package).
@@ -23,6 +23,8 @@ CORES = {
     "grid_balancer": ("05_smart_grid_load_balancing/grid_balancer.py", lambda m: m.simulate_grid(duration_hr=24)),
     "kalman_nav": ("06_auv_uav_navigation_kalman/kalman_nav.py", lambda m: m.simulate_navigation()),
     "plant_simulator": ("07_industrial_hmi_dashboard/plant_simulator.py", lambda m: m.simulate_plant(duration_min=30)),
+    "mpc_control": ("08_mpc_predictive_control/mpc_control.py", lambda m: m.simulate_mpc(duration_s=10.0)),
+    "bms": ("09_bms_battery_management/bms_simulator.py", lambda m: m.simulate_bms(duration_s=900)),
 }
 
 

@@ -45,3 +45,14 @@ the ±20% shared-machine noise band and the simulation math is unchanged
 measured wins of this upgrade are correctness assurance (0 → 27 tests,
 0% → 92% core coverage), lint (64 → 0), CI that runs on every push, and
 documentation that matches reality (7 projects, not "21").
+
+## Growth release v1.2.0 (7 → 9 projects)
+
+Quality gates: tests **27 → 39 (+44%)**, core statements 474 → 562 (+18.6%),
+coverage held at **92%** (MPC 92%, BMS 89%), ruff still **0**, all 9 core CLIs
+smoke-pass, projects 01 and 08 dashboards boot-verified headless, Docker image
+builds and serves `/healthz` 200. New workloads (20 reps, mean ms):
+`mpc_control` **57.14** (10 s sim, horizon 20 × 200 candidates), `bms` **5.49**
+(900 s pack sim). The 7 original workloads re-measured within the ±20% noise
+band of their v1.1.0 baselines (largest: kalman_nav 27.71 → 23.68 ms mean,
+−14.5%, still inside noise) — no runtime change claimed for existing code.

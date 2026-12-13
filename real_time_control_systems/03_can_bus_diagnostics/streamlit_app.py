@@ -70,3 +70,7 @@ with st.expander("DTC Library Reference"):
 
 with st.expander("Decoded CAN signal log"):
     st.dataframe(wide, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", wide.to_csv(index=False), file_name="can_signals.csv", mime="text/csv"
+)

@@ -106,3 +106,7 @@ st.plotly_chart(fig2, use_container_width=True)
 
 with st.expander("Trajectory data"):
     st.dataframe(traj, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", traj.to_csv(index=False), file_name="arm_trajectory.csv", mime="text/csv"
+)

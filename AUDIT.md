@@ -46,3 +46,8 @@ Evidence: 14 Python files, 1,256→1,474 statements in cores, no packaging, no t
 ## Gates after
 lint ok (0) | types n/a (no type checker configured; strict-typed refactor out of scope) |
 tests 27 passed | coverage 92% cores | build/run: 7/7 CLIs exit 0, dashboard /healthz 200
+
+## Addendum — v1.2.0 growth
+- Room for growth identified: fixed-size portfolio with no cross-project tooling, view-only dashboards, no container deployment.
+- Grew it by: 2 new projects in the identical pattern (MPC, BMS), unified runner CLI with export, CSV export in all dashboards, Makefile, Docker multi-service deployment (build + /healthz verified).
+- Gates after growth: lint 0 | tests 39 passed | coverage 92% (562 stmts) | 9/9 CLIs exit 0 | dashboards 01+08 boot 200 | docker build+run 200.

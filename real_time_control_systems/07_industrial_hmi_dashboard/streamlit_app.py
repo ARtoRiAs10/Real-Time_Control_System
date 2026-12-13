@@ -92,3 +92,7 @@ with st.expander("Actuator outputs (heater / valve / pump)"):
     fig2.add_trace(go.Scatter(x=df.t_min, y=df.pump_speed, name="Pump speed %"))
     fig2.update_layout(height=350, xaxis_title="Time (min)", yaxis_title="% output")
     st.plotly_chart(fig2, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", df.to_csv(index=False), file_name="plant_simulation.csv", mime="text/csv"
+)

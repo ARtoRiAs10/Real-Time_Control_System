@@ -81,3 +81,7 @@ st.plotly_chart(fig2, use_container_width=True)
 
 with st.expander("Raw navigation log"):
     st.dataframe(df, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", df.to_csv(index=False), file_name="kalman_navigation.csv", mime="text/csv"
+)

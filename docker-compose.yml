@@ -1,0 +1,46 @@
+services:
+  flight-controller:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/01_rtos_drone_flight_controller/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    ports: ["8501:8501"]
+    restart: unless-stopped
+  motor-control:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/02_fpga_motor_control/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8502", "--server.headless=true"]
+    ports: ["8502:8502"]
+    restart: unless-stopped
+  can-diagnostics:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/03_can_bus_diagnostics/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8503", "--server.headless=true"]
+    ports: ["8503:8503"]
+    restart: unless-stopped
+  robotic-arm-ik:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/04_robotic_arm_ik/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8504", "--server.headless=true"]
+    ports: ["8504:8504"]
+    restart: unless-stopped
+  smart-grid:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/05_smart_grid_load_balancing/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8505", "--server.headless=true"]
+    ports: ["8505:8505"]
+    restart: unless-stopped
+  kalman-nav:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/06_auv_uav_navigation_kalman/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8506", "--server.headless=true"]
+    ports: ["8506:8506"]
+    restart: unless-stopped
+  hmi-plant:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/07_industrial_hmi_dashboard/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8507", "--server.headless=true"]
+    ports: ["8507:8507"]
+    restart: unless-stopped
+  mpc:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/08_mpc_predictive_control/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8508", "--server.headless=true"]
+    ports: ["8508:8508"]
+    restart: unless-stopped
+  bms:
+    build: .
+    command: ["streamlit", "run", "real_time_control_systems/09_bms_battery_management/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8509", "--server.headless=true"]
+    ports: ["8509:8509"]
+    restart: unless-stopped

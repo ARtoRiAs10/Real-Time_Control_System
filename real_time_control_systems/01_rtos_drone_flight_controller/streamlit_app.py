@@ -86,3 +86,7 @@ st.plotly_chart(fig, use_container_width=True)
 
 with st.expander("Raw simulation log"):
     st.dataframe(df, use_container_width=True)
+
+st.download_button(
+    "⬇ Download simulation log (CSV)", df.to_csv(index=False), file_name="flight_controller.csv", mime="text/csv"
+)
