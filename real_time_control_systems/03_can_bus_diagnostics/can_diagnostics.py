@@ -7,17 +7,17 @@ throttle position, fuel level, and injected Diagnostic Trouble Codes (DTCs).
 Includes a decoder (DBC-style signal extraction from raw CAN payload bytes)
 and a simple rule-based diagnostics engine.
 """
+
 import numpy as np
 import pandas as pd
-import struct
 
 # --- Simplified "DBC-style" signal map: CAN ID -> (name, byte_offset, scale, offset, unit) ---
 SIGNAL_MAP = {
-    0x0C: ("Engine_RPM", 0, 0.25, 0, "rpm"),          # PID 0x0C standard OBD-II
-    0x0D: ("Vehicle_Speed", 0, 1.0, 0, "km/h"),         # PID 0x0D
-    0x05: ("Coolant_Temp", 0, 1.0, -40, "C"),           # PID 0x05
-    0x11: ("Throttle_Pos", 0, 100 / 255, 0, "%"),        # PID 0x11
-    0x2F: ("Fuel_Level", 0, 100 / 255, 0, "%"),          # PID 0x2F
+    0x0C: ("Engine_RPM", 0, 0.25, 0, "rpm"),  # PID 0x0C standard OBD-II
+    0x0D: ("Vehicle_Speed", 0, 1.0, 0, "km/h"),  # PID 0x0D
+    0x05: ("Coolant_Temp", 0, 1.0, -40, "C"),  # PID 0x05
+    0x11: ("Throttle_Pos", 0, 100 / 255, 0, "%"),  # PID 0x11
+    0x2F: ("Fuel_Level", 0, 100 / 255, 0, "%"),  # PID 0x2F
 }
 
 DTC_LIBRARY = {
@@ -71,19 +71,21 @@ def simulate_drive_cycle(duration_s=120, hz=10, seed=3, inject_faults=True):
             if coolant[i] > 100 and "P0128" not in active_dtcs:
                 pass  # thermostat fault is for LOW temp, not used here
 
-        raw_rpm = min(255, rpm[i] / 0.25 / 100)  # rough re-scale for byte packing demo
         frame_rpm = encode_frame(0x0C, rpm[i] / 0.25 % 256)
         frame_speed = encode_frame(0x0D, speed[i])
         frame_coolant = encode_frame(0x05, coolant[i] + 40)
         frame_throttle = encode_frame(0x11, throttle[i] / (100 / 255))
         frame_fuel = encode_frame(0x2F, fuel[i] / (100 / 255))
 
-        for can_id, frame in [(0x0C, frame_rpm), (0x0D, frame_speed),
-                               (0x05, frame_coolant), (0x11, frame_throttle),
-                               (0x2F, frame_fuel)]:
+        for can_id, frame in [
+            (0x0C, frame_rpm),
+            (0x0D, frame_speed),
+            (0x05, frame_coolant),
+            (0x11, frame_throttle),
+            (0x2F, frame_fuel),
+        ]:
             name, value, unit = decode_frame(can_id, frame)
-            frames.append({"t": ti, "can_id": hex(can_id), "signal": name,
-                            "value": value, "unit": unit})
+            frames.append({"t": ti, "can_id": hex(can_id), "signal": name, "value": value, "unit": unit})
 
     df = pd.DataFrame(frames)
     wide = df.pivot_table(index="t", columns="signal", values="value", aggfunc="first").reset_index()

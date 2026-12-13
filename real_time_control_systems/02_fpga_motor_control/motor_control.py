@@ -11,6 +11,7 @@ general-purpose CPU. Key FPGA-relevant characteristics modeled here:
   - Quadrature encoder feedback (discretized position/speed measurement)
   - Deterministic, jitter-free timing (the reason FPGA is chosen over MCU/RTOS)
 """
+
 import numpy as np
 import pandas as pd
 
@@ -20,13 +21,14 @@ def to_fixed(x, frac_bits=12, int_bits=8):
     scale = 1 << frac_bits
     max_val = (1 << (int_bits + frac_bits - 1)) - 1
     min_val = -(1 << (int_bits + frac_bits - 1))
-    q = int(round(x * scale))
+    q = round(x * scale)
     q = max(min_val, min(max_val, q))
     return q / scale
 
 
 class FixedPointPID:
     """PID core emulating an FPGA fixed-point implementation."""
+
     def __init__(self, kp, ki, kd, frac_bits=12, out_limit=100.0):
         self.kp, self.ki, self.kd = kp, ki, kd
         self.frac_bits = frac_bits
@@ -47,6 +49,7 @@ class FixedPointPID:
 
 class QuadratureEncoder:
     """Discretizes true angular position into encoder counts (ppr = pulses per rev)."""
+
     def __init__(self, ppr=2000):
         self.ppr = ppr
 
@@ -55,23 +58,27 @@ class QuadratureEncoder:
         return counts / self.ppr * 2 * np.pi
 
 
-def simulate_motor(duration_s=3.0, pwm_hz=20000, target_rpm_profile=None,
-                    load_torque_profile=None, seed=7):
+def simulate_motor(duration_s=3.0, pwm_hz=20000, target_rpm_profile=None, load_torque_profile=None, seed=7):
     rng = np.random.default_rng(seed)
     dt = 1.0 / pwm_hz  # deterministic FPGA control-loop period
 
-    J = 0.002       # rotor inertia (kg.m^2)
-    b = 0.0008      # viscous friction
-    K_t = 0.08      # torque constant (Nm/A)
-    R = 1.2         # winding resistance (ohm)
+    J = 0.002  # rotor inertia (kg.m^2)
+    b = 0.0008  # viscous friction
+    K_t = 0.08  # torque constant (Nm/A)
+    R = 1.2  # winding resistance (ohm)
 
     encoder = QuadratureEncoder(ppr=4000)
     speed_pid = FixedPointPID(kp=0.9, ki=1.6, kd=0.002, out_limit=24.0)  # outputs voltage command
 
     if target_rpm_profile is None:
-        target_rpm_profile = lambda t: 1500 if t < 1.0 else (3000 if t < 2.0 else 800)
+
+        def target_rpm_profile(t):
+            return 1500 if t < 1.0 else (3000 if t < 2.0 else 800)
+
     if load_torque_profile is None:
-        load_torque_profile = lambda t: 0.02 if t < 1.5 else 0.06
+
+        def load_torque_profile(t):
+            return 0.02 if t < 1.5 else 0.06
 
     theta = 0.0
     omega = 0.0  # rad/s
@@ -98,11 +105,17 @@ def simulate_motor(duration_s=3.0, pwm_hz=20000, target_rpm_profile=None,
         theta += omega * dt
 
         if i % log_every == 0:
-            log.append({
-                "t": t, "target_rpm": target_rpm, "actual_rpm": omega * 60 / (2 * np.pi),
-                "voltage_cmd": voltage_cmd, "current_A": current, "load_torque": load,
-                "encoder_theta": measured_theta,
-            })
+            log.append(
+                {
+                    "t": t,
+                    "target_rpm": target_rpm,
+                    "actual_rpm": omega * 60 / (2 * np.pi),
+                    "voltage_cmd": voltage_cmd,
+                    "current_A": current,
+                    "load_torque": load,
+                    "encoder_theta": measured_theta,
+                }
+            )
 
     return pd.DataFrame(log)
 

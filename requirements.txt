@@ -1,0 +1,6 @@
+# Consolidated runtime deps (union of the 7 per-project requirements.txt files).
+# Per-project installs remain supported and recommended for isolation.
+numpy>=1.24
+pandas>=2.0
+streamlit>=1.30
+plotly>=5.18

@@ -7,14 +7,21 @@ balances supply/demand each control tick using a priority-based demand-response 
 battery dispatch strategy, similar to what a smart-grid EMS (Energy Management
 System) controller running on an RTU/PLC would execute.
 """
+
 import numpy as np
 import pandas as pd
 
 
-def simulate_grid(duration_hr=24, dt_min=5, seed=11,
-                   battery_capacity_kwh=50, battery_max_rate_kw=20,
-                   solar_capacity_kw=40, generator_capacity_kw=30,
-                   n_consumers=5):
+def simulate_grid(
+    duration_hr=24,
+    dt_min=5,
+    seed=11,
+    battery_capacity_kwh=50,
+    battery_max_rate_kw=20,
+    solar_capacity_kw=40,
+    generator_capacity_kw=30,
+    n_consumers=5,
+):
     rng = np.random.default_rng(seed)
     steps = int(duration_hr * 60 / dt_min)
     dt_hr = dt_min / 60.0
@@ -26,8 +33,9 @@ def simulate_grid(duration_hr=24, dt_min=5, seed=11,
     consumer_peak_times = rng.uniform(7, 21, n_consumers)
     loads = np.zeros((steps, n_consumers))
     for c in range(n_consumers):
-        loads[:, c] = consumer_peaks[c] * np.exp(-0.5 * ((t_hours - consumer_peak_times[c]) / 3.5) ** 2) \
-                      + rng.normal(0, 0.5, steps).clip(min=-2)
+        loads[:, c] = consumer_peaks[c] * np.exp(-0.5 * ((t_hours - consumer_peak_times[c]) / 3.5) ** 2) + rng.normal(
+            0, 0.5, steps
+        ).clip(min=-2)
     loads = np.clip(loads, 0.5, None)
 
     # solar generation profile (bell curve around noon, zero at night)
@@ -84,22 +92,24 @@ def simulate_grid(duration_hr=24, dt_min=5, seed=11,
         shed_log.append(shed)
         soc_log.append(battery_soc)
 
-    df = pd.DataFrame({
-        "t_hr": t_hours,
-        "total_demand_kw": loads.sum(axis=1),
-        "solar_kw": solar,
-        "battery_action_kw": battery_log,   # +discharge / -charge
-        "generator_kw": generator_log,
-        "grid_import_kw": grid_import_log,
-        "load_shed_kw": shed_log,
-        "battery_soc_kwh": soc_log,
-        "battery_soc_pct": np.array(soc_log) / battery_capacity_kwh * 100,
-    })
+    df = pd.DataFrame(
+        {
+            "t_hr": t_hours,
+            "total_demand_kw": loads.sum(axis=1),
+            "solar_kw": solar,
+            "battery_action_kw": battery_log,  # +discharge / -charge
+            "generator_kw": generator_log,
+            "grid_import_kw": grid_import_log,
+            "load_shed_kw": shed_log,
+            "battery_soc_kwh": soc_log,
+            "battery_soc_pct": np.array(soc_log) / battery_capacity_kwh * 100,
+        }
+    )
     return df
 
 
 if __name__ == "__main__":
     df = simulate_grid()
     print(df.describe())
-    print(f"Total energy imported from main grid: {df.grid_import_kw.sum() * (5/60):.1f} kWh")
-    print(f"Total load shed: {df.load_shed_kw.sum() * (5/60):.1f} kWh")
+    print(f"Total energy imported from main grid: {df.grid_import_kw.sum() * (5 / 60):.1f} kWh")
+    print(f"Total load shed: {df.load_shed_kw.sum() * (5 / 60):.1f} kWh")

@@ -1,7 +1,7 @@
-import streamlit as st
 import plotly.graph_objects as go
+import streamlit as st
+from can_diagnostics import DTC_LIBRARY, run_diagnostics, simulate_drive_cycle
 from plotly.subplots import make_subplots
-from can_diagnostics import simulate_drive_cycle, run_diagnostics, DTC_LIBRARY
 
 st.set_page_config(page_title="CAN Bus Diagnostics", layout="wide")
 st.title("🚗 CAN Bus Automotive Diagnostics & Telematics")
@@ -21,7 +21,8 @@ with st.sidebar:
 
 if "wide" not in st.session_state or run:
     st.session_state.wide, st.session_state.dtcs = simulate_drive_cycle(
-        duration_s=duration, inject_faults=inject_faults, seed=int(seed))
+        duration_s=duration, inject_faults=inject_faults, seed=int(seed)
+    )
 
 wide, dtcs = st.session_state.wide, st.session_state.dtcs
 findings = run_diagnostics(wide, dtcs)
@@ -41,19 +42,27 @@ for level, msg in findings:
     elif level == "WARNING":
         st.warning(f"🟠 {msg}")
     elif level == "DTC":
-        st.error(f"🔧 DTC — {msg}")
+        st.error(f"🔧 DTC - {msg}")
     else:
-        st.info(f"ℹ️ {msg}")
+        st.info(f"{msg}")
 
-fig = make_subplots(rows=2, cols=2, subplot_titles=(
-    "Engine RPM", "Vehicle Speed (km/h)", "Coolant Temp (°C)", "Throttle Position (%) / Fuel Level (%)"))
-fig.add_trace(go.Scatter(x=wide.t, y=wide.Engine_RPM, line=dict(color="royalblue"), name="RPM"), row=1, col=1)
-fig.add_trace(go.Scatter(x=wide.t, y=wide.Vehicle_Speed, line=dict(color="seagreen"), name="Speed"), row=1, col=2)
-fig.add_trace(go.Scatter(x=wide.t, y=wide.Coolant_Temp, line=dict(color="crimson"), name="Coolant"), row=2, col=1)
+fig = make_subplots(
+    rows=2,
+    cols=2,
+    subplot_titles=(
+        "Engine RPM",
+        "Vehicle Speed (km/h)",
+        "Coolant Temp (°C)",
+        "Throttle Position (%) / Fuel Level (%)",
+    ),
+)
+fig.add_trace(go.Scatter(x=wide.t, y=wide.Engine_RPM, line={"color": "royalblue"}, name="RPM"), row=1, col=1)
+fig.add_trace(go.Scatter(x=wide.t, y=wide.Vehicle_Speed, line={"color": "seagreen"}, name="Speed"), row=1, col=2)
+fig.add_trace(go.Scatter(x=wide.t, y=wide.Coolant_Temp, line={"color": "crimson"}, name="Coolant"), row=2, col=1)
 fig.add_hline(y=95, line_dash="dash", line_color="red", row=2, col=1)
-fig.add_trace(go.Scatter(x=wide.t, y=wide.Throttle_Pos, line=dict(color="darkorange"), name="Throttle"), row=2, col=2)
-fig.add_trace(go.Scatter(x=wide.t, y=wide.Fuel_Level, line=dict(color="purple"), name="Fuel"), row=2, col=2)
-fig.update_layout(height=650, margin=dict(t=50, b=20))
+fig.add_trace(go.Scatter(x=wide.t, y=wide.Throttle_Pos, line={"color": "darkorange"}, name="Throttle"), row=2, col=2)
+fig.add_trace(go.Scatter(x=wide.t, y=wide.Fuel_Level, line={"color": "purple"}, name="Fuel"), row=2, col=2)
+fig.update_layout(height=650, margin={"t": 50, "b": 20})
 st.plotly_chart(fig, use_container_width=True)
 
 with st.expander("DTC Library Reference"):

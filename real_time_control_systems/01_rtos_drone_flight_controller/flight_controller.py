@@ -12,6 +12,7 @@ Modules:
   - Cascaded PID controllers (rate -> attitude -> position)
   - Fixed-step scheduler mimicking RTOS task periods (IMU @ 500Hz, GPS @ 5Hz, PID @ 250Hz)
 """
+
 import numpy as np
 import pandas as pd
 
@@ -38,6 +39,7 @@ class PID:
 
 class ComplementaryFilter:
     """Fuses gyro (fast, drifts) with accelerometer (slow, noisy) for attitude."""
+
     def __init__(self, alpha=0.98):
         self.alpha = alpha
         self.angle = np.array([0.0, 0.0])  # roll, pitch
@@ -50,13 +52,14 @@ class ComplementaryFilter:
 
 class GPSPositionFilter:
     """Very simple alpha-beta filter fusing IMU-integrated velocity with GPS fixes."""
+
     def __init__(self, alpha=0.6, beta=0.3):
         self.alpha, self.beta = alpha, beta
         self.pos = np.array([0.0, 0.0])
         self.vel = np.array([0.0, 0.0])
 
     def predict(self, accel, dt):
-        self.pos += self.vel * dt + 0.5 * accel * dt ** 2
+        self.pos += self.vel * dt + 0.5 * accel * dt**2
         self.vel += accel * dt
         return self.pos.copy()
 
@@ -66,9 +69,17 @@ class GPSPositionFilter:
         self.vel += (self.beta * residual) / max(1e-3, 1.0)
 
 
-def simulate_flight(duration_s=20.0, imu_hz=500, gps_hz=5, pid_hz=250,
-                     target_roll_deg=5.0, target_pitch_deg=-3.0, target_alt_m=10.0,
-                     wind_gust=True, seed=42):
+def simulate_flight(
+    duration_s=20.0,
+    imu_hz=500,
+    gps_hz=5,
+    pid_hz=250,
+    target_roll_deg=5.0,
+    target_pitch_deg=-3.0,
+    target_alt_m=10.0,
+    wind_gust=True,
+    seed=42,
+):
     rng = np.random.default_rng(seed)
 
     dt_imu = 1.0 / imu_hz
@@ -106,8 +117,9 @@ def simulate_flight(duration_s=20.0, imu_hz=500, gps_hz=5, pid_hz=250,
         accel_roll = true_roll + rng.normal(0, 0.8)
         accel_pitch = true_pitch + rng.normal(0, 0.8)
 
-        fused_angle = cf.update(np.array([gyro_roll_rate, gyro_pitch_rate]),
-                                 np.array([accel_roll, accel_pitch]), dt_imu)
+        fused_angle = cf.update(
+            np.array([gyro_roll_rate, gyro_pitch_rate]), np.array([accel_roll, accel_pitch]), dt_imu
+        )
 
         accum_pid += dt_imu
         if accum_pid >= dt_pid:
@@ -125,8 +137,7 @@ def simulate_flight(duration_s=20.0, imu_hz=500, gps_hz=5, pid_hz=250,
         true_roll += roll_rate * dt_imu
         true_pitch += pitch_rate * dt_imu
 
-        accel_body = np.array([np.sin(np.radians(true_pitch)),
-                                -np.sin(np.radians(true_roll))]) * 2.0
+        accel_body = np.array([np.sin(np.radians(true_pitch)), -np.sin(np.radians(true_roll))]) * 2.0
         gps_filter.predict(accel_body, dt_imu)
 
         if t >= next_gps_t:
@@ -136,13 +147,21 @@ def simulate_flight(duration_s=20.0, imu_hz=500, gps_hz=5, pid_hz=250,
             gps_filter.correct(gps_reading)
 
         if i % max(1, imu_hz // 50) == 0:
-            log.append({
-                "t": t, "true_roll": true_roll, "true_pitch": true_pitch,
-                "fused_roll": fused_angle[0], "fused_pitch": fused_angle[1],
-                "target_roll": target_roll_deg, "target_pitch": target_pitch_deg,
-                "altitude": true_alt, "target_alt": target_alt_m,
-                "pos_x": gps_filter.pos[0], "pos_y": gps_filter.pos[1],
-            })
+            log.append(
+                {
+                    "t": t,
+                    "true_roll": true_roll,
+                    "true_pitch": true_pitch,
+                    "fused_roll": fused_angle[0],
+                    "fused_pitch": fused_angle[1],
+                    "target_roll": target_roll_deg,
+                    "target_pitch": target_pitch_deg,
+                    "altitude": true_alt,
+                    "target_alt": target_alt_m,
+                    "pos_x": gps_filter.pos[0],
+                    "pos_y": gps_filter.pos[1],
+                }
+            )
 
     return pd.DataFrame(log)
 

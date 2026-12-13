@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dev dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint (/ruff)
+        run: ruff check .
+      - name: Compile all sources (incl. Streamlit apps)
+        run: python -m compileall -q real_time_control_systems benchmarks tests
+      - name: Tests with coverage (core simulators)
+        run: python -m pytest -q --cov=real_time_control_systems --cov-report=term
+      - name: Smoke-run every core simulator CLI
+        run: |
+          for f in real_time_control_systems/*/streamlit_app.py; do :; done
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          cores = sorted(p for p in Path("real_time_control_systems").glob("*/*.py") if p.name != "streamlit_app.py")
+          for core in cores:
+              r = subprocess.run([sys.executable, str(core)], capture_output=True, text=True, timeout=180)
+              print(core, "exit", r.returncode)
+              assert r.returncode == 0, r.stderr[-500:]
+          PY

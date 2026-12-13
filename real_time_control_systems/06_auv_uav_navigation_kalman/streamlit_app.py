@@ -1,6 +1,6 @@
-import streamlit as st
-import plotly.graph_objects as go
 import numpy as np
+import plotly.graph_objects as go
+import streamlit as st
 from kalman_nav import simulate_navigation
 
 st.set_page_config(page_title="UAV/AUV Kalman Navigation", layout="wide")
@@ -23,8 +23,8 @@ with st.sidebar:
 
 if "df" not in st.session_state or run:
     st.session_state.df, st.session_state.wps = simulate_navigation(
-        speed=speed, gps_hz=gps_hz, gps_noise_std=gps_noise,
-        imu_accel_noise_std=imu_noise, seed=int(seed))
+        speed=speed, gps_hz=gps_hz, gps_noise_std=gps_noise, imu_accel_noise_std=imu_noise, seed=int(seed)
+    )
 
 df, wps = st.session_state.df, st.session_state.wps
 wps = np.array(wps)
@@ -32,23 +32,50 @@ wps = np.array(wps)
 c1, c2, c3 = st.columns(3)
 c1.metric("Mean Kalman-Fused Error", f"{df.kf_error.mean():.2f} m")
 c2.metric("Mean Dead-Reckoning Error", f"{df.dr_error.mean():.2f} m")
-c3.metric("Improvement", f"{(1 - df.kf_error.mean()/df.dr_error.mean())*100:.1f}% lower error")
+c3.metric("Improvement", f"{(1 - df.kf_error.mean() / df.dr_error.mean()) * 100:.1f}% lower error")
 
 fig = go.Figure()
-fig.add_trace(go.Scatter(x=wps[:, 0], y=wps[:, 1], mode="markers+lines", name="Waypoints",
-                          marker=dict(size=10, color="black", symbol="diamond"), line=dict(color="lightgray", dash="dot")))
-fig.add_trace(go.Scatter(x=df.true_x, y=df.true_y, mode="lines", name="True path", line=dict(color="black", width=2)))
-fig.add_trace(go.Scatter(x=df.dead_reckon_x, y=df.dead_reckon_y, mode="lines", name="Dead reckoning (IMU only)", line=dict(color="firebrick", dash="dash")))
-fig.add_trace(go.Scatter(x=df.kf_x, y=df.kf_y, mode="lines", name="Kalman-fused estimate", line=dict(color="royalblue", width=2)))
+fig.add_trace(
+    go.Scatter(
+        x=wps[:, 0],
+        y=wps[:, 1],
+        mode="markers+lines",
+        name="Waypoints",
+        marker={"size": 10, "color": "black", "symbol": "diamond"},
+        line={"color": "lightgray", "dash": "dot"},
+    )
+)
+fig.add_trace(go.Scatter(x=df.true_x, y=df.true_y, mode="lines", name="True path", line={"color": "black", "width": 2}))
+fig.add_trace(
+    go.Scatter(
+        x=df.dead_reckon_x,
+        y=df.dead_reckon_y,
+        mode="lines",
+        name="Dead reckoning (IMU only)",
+        line={"color": "firebrick", "dash": "dash"},
+    )
+)
+fig.add_trace(
+    go.Scatter(
+        x=df.kf_x, y=df.kf_y, mode="lines", name="Kalman-fused estimate", line={"color": "royalblue", "width": 2}
+    )
+)
 gps_pts = df[df.gps_available]
-fig.add_trace(go.Scatter(x=gps_pts.gps_x, y=gps_pts.gps_y, mode="markers", name="GPS fixes",
-                          marker=dict(size=5, color="seagreen", opacity=0.6)))
-fig.update_layout(height=600, xaxis=dict(scaleanchor="y"), title="Trajectory: True vs Dead-Reckoning vs Kalman Fusion")
+fig.add_trace(
+    go.Scatter(
+        x=gps_pts.gps_x,
+        y=gps_pts.gps_y,
+        mode="markers",
+        name="GPS fixes",
+        marker={"size": 5, "color": "seagreen", "opacity": 0.6},
+    )
+)
+fig.update_layout(height=600, xaxis={"scaleanchor": "y"}, title="Trajectory: True vs Dead-Reckoning vs Kalman Fusion")
 st.plotly_chart(fig, use_container_width=True)
 
 fig2 = go.Figure()
-fig2.add_trace(go.Scatter(x=df.step, y=df.dr_error, name="Dead-reckoning error (m)", line=dict(color="firebrick")))
-fig2.add_trace(go.Scatter(x=df.step, y=df.kf_error, name="Kalman-fused error (m)", line=dict(color="royalblue")))
+fig2.add_trace(go.Scatter(x=df.step, y=df.dr_error, name="Dead-reckoning error (m)", line={"color": "firebrick"}))
+fig2.add_trace(go.Scatter(x=df.step, y=df.kf_error, name="Kalman-fused error (m)", line={"color": "royalblue"}))
 fig2.update_layout(height=350, title="Position Error Over Time", xaxis_title="Step", yaxis_title="Error (m)")
 st.plotly_chart(fig2, use_container_width=True)
 

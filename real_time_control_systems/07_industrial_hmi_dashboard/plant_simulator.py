@@ -6,6 +6,7 @@ similar to what a SCADA/HMI panel would monitor) with PID-controlled setpoints,
 alarm thresholds, and event/alarm logging — the kind of tag database + control
 loop an HMI (e.g. Ignition, WinCC, FactoryTalk) would visualize.
 """
+
 import numpy as np
 import pandas as pd
 
@@ -34,9 +35,15 @@ ALARM_LIMITS = {
 }
 
 
-def simulate_plant(duration_min=60, dt_s=2, seed=1,
-                    temp_setpoint=75.0, pressure_setpoint=5.0, level_setpoint=60.0,
-                    inject_fault_at_min=None):
+def simulate_plant(
+    duration_min=60,
+    dt_s=2,
+    seed=1,
+    temp_setpoint=75.0,
+    pressure_setpoint=5.0,
+    level_setpoint=60.0,
+    inject_fault_at_min=None,
+):
     rng = np.random.default_rng(seed)
     n_steps = int(duration_min * 60 / dt_s)
     dt_hr = dt_s / 3600.0
@@ -45,9 +52,9 @@ def simulate_plant(duration_min=60, dt_s=2, seed=1,
     pressure = 1.0
     level = 50.0
 
-    temp_pid = PID(2.5, 0.15, 0.4, out_limits=(0, 100))       # heater power %
-    pressure_pid = PID(1.8, 0.10, 0.2, out_limits=(0, 100))    # valve open %
-    level_pid = PID(1.2, 0.08, 0.1, out_limits=(0, 100))       # inflow pump %
+    temp_pid = PID(2.5, 0.15, 0.4, out_limits=(0, 100))  # heater power %
+    pressure_pid = PID(1.8, 0.10, 0.2, out_limits=(0, 100))  # valve open %
+    level_pid = PID(1.2, 0.08, 0.1, out_limits=(0, 100))  # inflow pump %
 
     log = []
     alarms = []
@@ -90,13 +97,22 @@ def simulate_plant(duration_min=60, dt_s=2, seed=1,
         for tag, level_name, value in step_alarms:
             alarms.append({"t_min": t_min, "tag": tag, "level": level_name, "value": round(value, 2)})
 
-        log.append({
-            "t_min": t_min, "temperature": temp, "pressure": pressure, "level": level,
-            "heater_power": heater_power, "valve_open": valve_open, "pump_speed": pump_speed,
-            "temp_setpoint": temp_setpoint, "pressure_setpoint": pressure_setpoint, "level_setpoint": level_setpoint,
-            "fault_active": fault_active,
-            "n_active_alarms": len(step_alarms),
-        })
+        log.append(
+            {
+                "t_min": t_min,
+                "temperature": temp,
+                "pressure": pressure,
+                "level": level,
+                "heater_power": heater_power,
+                "valve_open": valve_open,
+                "pump_speed": pump_speed,
+                "temp_setpoint": temp_setpoint,
+                "pressure_setpoint": pressure_setpoint,
+                "level_setpoint": level_setpoint,
+                "fault_active": fault_active,
+                "n_active_alarms": len(step_alarms),
+            }
+        )
 
     return pd.DataFrame(log), pd.DataFrame(alarms)
 
