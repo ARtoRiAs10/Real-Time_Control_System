@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "real-time-control-systems"
-version = "1.2.0"
+version = "1.3.0"
 description = "Nine self-contained real-time / embedded control-system simulations with Streamlit dashboards"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -33,3 +33,10 @@ select = ["E", "F", "I", "B", "C4", "RUF"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+exclude = ["streamlit_app\\.py$"]
+warn_return_any = false
+check_untyped_defs = true

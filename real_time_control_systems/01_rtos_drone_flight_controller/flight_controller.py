@@ -63,10 +63,14 @@ class GPSPositionFilter:
         self.vel += accel * dt
         return self.pos.copy()
 
-    def correct(self, gps_pos):
+    def correct(self, gps_pos, dt=1.0):
+        """Alpha-beta correction. The velocity term must be scaled by the
+        GPS sample period (standard alpha-beta filter form): with dt in
+        seconds, vel += beta * residual / dt. Default dt=1.0 keeps the
+        previous behaviour for callers that do not pass a period."""
         residual = gps_pos - self.pos
         self.pos += self.alpha * residual
-        self.vel += (self.beta * residual) / max(1e-3, 1.0)
+        self.vel += (self.beta * residual) / max(dt, 1e-3)
 
 
 def simulate_flight(
@@ -144,7 +148,7 @@ def simulate_flight(
             next_gps_t += dt_gps
             true_pos += accel_body * dt_gps * 2
             gps_reading = true_pos + rng.normal(0, 0.5, size=2)
-            gps_filter.correct(gps_reading)
+            gps_filter.correct(gps_reading, dt=dt_gps)
 
         if i % max(1, imu_hz // 50) == 0:
             log.append(

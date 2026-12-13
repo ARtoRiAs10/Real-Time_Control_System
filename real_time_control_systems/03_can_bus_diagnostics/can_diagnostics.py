@@ -11,13 +11,16 @@ and a simple rule-based diagnostics engine.
 import numpy as np
 import pandas as pd
 
-# --- Simplified "DBC-style" signal map: CAN ID -> (name, byte_offset, scale, offset, unit) ---
+# --- Simplified "DBC-style" signal map ---
+# CAN ID -> (name, byte_offset, scale, offset, unit, n_bytes)
+# Engine RPM is a 16-bit little-endian signal in real OBD-II (PID 0x0C,
+# scale 0.25 rpm/bit over 2 bytes); the other signals here fit in one byte.
 SIGNAL_MAP = {
-    0x0C: ("Engine_RPM", 0, 0.25, 0, "rpm"),  # PID 0x0C standard OBD-II
-    0x0D: ("Vehicle_Speed", 0, 1.0, 0, "km/h"),  # PID 0x0D
-    0x05: ("Coolant_Temp", 0, 1.0, -40, "C"),  # PID 0x05
-    0x11: ("Throttle_Pos", 0, 100 / 255, 0, "%"),  # PID 0x11
-    0x2F: ("Fuel_Level", 0, 100 / 255, 0, "%"),  # PID 0x2F
+    0x0C: ("Engine_RPM", 0, 0.25, 0, "rpm", 2),  # PID 0x0C standard OBD-II
+    0x0D: ("Vehicle_Speed", 0, 1.0, 0, "km/h", 1),  # PID 0x0D
+    0x05: ("Coolant_Temp", 0, 1.0, -40, "C", 1),  # PID 0x05
+    0x11: ("Throttle_Pos", 0, 100 / 255, 0, "%", 1),  # PID 0x11
+    0x2F: ("Fuel_Level", 0, 100 / 255, 0, "%", 1),  # PID 0x2F
 }
 
 DTC_LIBRARY = {
@@ -30,14 +33,22 @@ DTC_LIBRARY = {
 
 
 def encode_frame(can_id, raw_value):
-    """Pack a scaled physical value into a raw CAN byte, mimicking an ECU transmitter."""
-    val = int(np.clip(raw_value, 0, 255))
-    return bytes([val, 0, 0, 0, 0, 0, 0, 0])
+    """Pack a raw (unscaled) value into a CAN frame, mimicking an ECU transmitter.
+
+    honours the signal width in SIGNAL_MAP: 1-byte signals clip to 0..255,
+    the 2-byte RPM signal clips to 0..65535 little-endian.
+    """
+    _, _, _, _, _, n_bytes = SIGNAL_MAP[can_id]
+    max_raw = (1 << (8 * n_bytes)) - 1
+    val = int(np.clip(round(raw_value), 0, max_raw))
+    payload = bytearray(8)
+    payload[0:n_bytes] = val.to_bytes(n_bytes, "little")
+    return bytes(payload)
 
 
 def decode_frame(can_id, data: bytes):
-    name, offset, scale, add, unit = SIGNAL_MAP[can_id]
-    raw = data[offset]
+    name, offset, scale, add, unit, n_bytes = SIGNAL_MAP[can_id]
+    raw = int.from_bytes(data[offset : offset + n_bytes], "little")
     value = raw * scale + add
     return name, value, unit
 
@@ -71,7 +82,7 @@ def simulate_drive_cycle(duration_s=120, hz=10, seed=3, inject_faults=True):
             if coolant[i] > 100 and "P0128" not in active_dtcs:
                 pass  # thermostat fault is for LOW temp, not used here
 
-        frame_rpm = encode_frame(0x0C, rpm[i] / 0.25 % 256)
+        frame_rpm = encode_frame(0x0C, rpm[i] / 0.25)  # 16-bit RPM, no wrap
         frame_speed = encode_frame(0x0D, speed[i])
         frame_coolant = encode_frame(0x05, coolant[i] + 40)
         frame_throttle = encode_frame(0x11, throttle[i] / (100 / 255))

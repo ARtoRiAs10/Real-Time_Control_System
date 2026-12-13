@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0] - Completion release
+- CI now boot-tests all 9 dashboards by executing them (streamlit AppTest, `scripts/boot_test_dashboards.py`) — 9/9 clean.
+- Type gate: mypy (check_untyped_defs) over cores+tools+benchmarks+scripts+tests — clean (16 files). Streamlit apps excluded (duplicate module names).
+- CAN: Engine RPM is now a true 16-bit little-endian OBD-II PID 0x0C signal (no byte wrap); the RPM-instability diagnostic now fires on the real rpm scale.
+- Flight controller: GPS alpha-beta velocity correction now scaled by the GPS period (`correct(pos, dt=dt_gps)`), fixing the constant-divisor quirk.
+- CAN hardware transport: `hardware_interface.py` with DictTransport (mock/HIL loopback) and optional python-can backend.
+- Deployment verified end-to-end: `docker compose up` — all 9 services `/healthz` 200. Rollback/deployment runbook in `OPERATIONS.md`.
+- Branch protection attempted via API: blocked by GitHub plan (private repo needs Pro) — payload documented in OPERATIONS.md.
+- Tests 39 → 44.
+
+
 ## [1.2.0] - Growth release
 - New projects: `08_mpc_predictive_control` (receding-horizon MPC) and `09_bms_battery_management` (Li-ion pack BMS with balancing + fault injection). Portfolio 7 → 9 projects.
 - New unified CLI runner `tools/run_simulation.py` (seed/kwargs injection, CSV/JSON export, tuple-result normalisation).

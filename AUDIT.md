@@ -51,3 +51,12 @@ tests 27 passed | coverage 92% cores | build/run: 7/7 CLIs exit 0, dashboard /he
 - Room for growth identified: fixed-size portfolio with no cross-project tooling, view-only dashboards, no container deployment.
 - Grew it by: 2 new projects in the identical pattern (MPC, BMS), unified runner CLI with export, CSV export in all dashboards, Makefile, Docker multi-service deployment (build + /healthz verified).
 - Gates after growth: lint 0 | tests 39 passed | coverage 92% (562 stmts) | 9/9 CLIs exit 0 | dashboards 01+08 boot 200 | docker build+run 200.
+
+## Addendum — v1.3.0 completion of remaining backlog
+- Dashboard boot coverage: AppTest script executes all 9 apps; 9/9 clean locally and in CI.
+- Type gate: mypy with check_untyped_defs over 16 files — clean (fixed spec asserts, annotated ALARM_LIMITS, deque/list generics).
+- CAN correctness: 16-bit RPM packing (was single-byte wrap); diagnostics WARNING now reachable. GPS alpha-beta velocity term now dt-scaled.
+- HIL seam: hardware_interface.py DictTransport (mock) + optional python-can transport; round-trip tested.
+- Deployment: docker compose all 9 services health-verified; OPERATIONS.md runbook (deploy/rollback/branch-protection payload).
+- Branch protection: API 403 (GitHub Pro required for private repos) for both protection and rulesets — documented, not silently skipped.
+- Gates after: lint 0 | mypy clean | tests 44 passed | boot 9/9 | docker 9/9 health 200 | 9/9 CLIs OK.

@@ -23,6 +23,10 @@ jobs:
         run: python -m compileall -q real_time_control_systems benchmarks tests
       - name: Tests with coverage (core simulators)
         run: python -m pytest -q --cov=real_time_control_systems --cov-report=term
+      - name: Type check (mypy, cores+tools+tests, dashboards excluded)
+        run: mypy real_time_control_systems tools benchmarks scripts tests
+      - name: Boot-test all Streamlit dashboards (AppTest executes each app)
+        run: python scripts/boot_test_dashboards.py
       - name: Smoke-run every core simulator CLI
         run: |
           for f in real_time_control_systems/*/streamlit_app.py; do :; done

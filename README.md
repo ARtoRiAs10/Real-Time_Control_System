@@ -11,12 +11,14 @@ Real-Time_Control_System/
 ├── run_all.sh                   <- one shared venv for all 9 dashboards
 ├── tools/run_simulation.py      <- unified CLI runner (CSV/JSON export)
 ├── Makefile                     <- make test/lint/bench/smoke/dashboards
+├── scripts/boot_test_dashboards.py <- CI: executes all 9 dashboards headlessly
+├── OPERATIONS.md                <- deploy/rollback/branch-protection runbook
 ├── Dockerfile + docker-compose.yml <- all 9 dashboards as containers (ports 8501-8509)
 ├── pyproject.toml               <- project metadata + ruff/pytest config
 ├── requirements.txt             <- consolidated runtime deps
 ├── requirements-dev.txt         <- dev deps (pytest, ruff)
 ├── benchmarks/bench.py          <- repeatable timing harness
-├── tests/                       <- 39 tests, 92% core coverage
+├── tests/                       <- 44 tests, 92% core coverage
 └── real_time_control_systems/
     ├── 01_rtos_drone_flight_controller/   flight_controller.py   (cascaded PID + complementary filter)
     ├── 02_fpga_motor_control/             motor_control.py       (fixed-point PID @ 20 kHz PWM)
@@ -67,7 +69,8 @@ python benchmarks/bench.py --repeat 20        # timing harness (see BENCHMARKS.m
 ```
 
 CI (`.github/workflows/ci.yml`, Python 3.11 + 3.12) runs exactly: ruff,
-compile-all, the test suite with coverage, and a smoke run of all 9 core CLIs.
+mypy, compile-all, the test suite with coverage, a boot-test executing all
+9 dashboards, and a smoke run of all 9 core CLIs.
 
 ## Benchmark results (before → after the production upgrade)
 
@@ -75,7 +78,7 @@ Full method, caveats and per-workload table in [BENCHMARKS.md](BENCHMARKS.md).
 
 | Metric | Before | After | Improvement |
 |---|---|---|---|
-| Automated tests | **0** | **39 passing** | new (was untested) |
+| Automated tests | **0** | **44 passing** | new (was untested) |
 | Core coverage (562 stmts) | 0% (untested) | **92%** | **+92 pp** |
 | Ruff findings | 64 | **0** | **−100%** |
 | CI | none | lint + compile + tests + 9 CLI smoke runs (py3.11/3.12) | new |
@@ -104,7 +107,7 @@ Full method, caveats and per-workload table in [BENCHMARKS.md](BENCHMARKS.md).
 | No container story | `Dockerfile` (python:3.12-slim, non-root) + `docker-compose.yml` with 9 services on ports 8501–8509 | Single image, per-service command override; verified: image builds and `/healthz` returns 200 |
 | No task shortcuts | `Makefile` (`make test/lint/bench/smoke/list/dashboards`) | Wrapping the exact CI commands locally |
 
-Tests grew **27 → 39 (+44%)** and core coverage held at **92%** while the
+Tests grew **27 → 44 (+63%)** and core coverage held at **92%** while the
 core grew 474 → 562 statements (+18.6%). Runtime of the 7 original workloads
 is unchanged within noise (see BENCHMARKS.md growth section); the two new
 workloads measure 57.14 ms (MPC, 10 s sim) and 5.49 ms (BMS, 900 s sim) mean.
@@ -130,14 +133,15 @@ flowchart LR
   P7[07 HMI plant<br/>PID tanks + alarms] --> D7[Streamlit dashboard]
   P8[08 MPC predictive<br/>control] --> D8[Streamlit dashboard]
   P9[09 BMS battery<br/>management] --> D9[Streamlit dashboard]
-  T[tests/ 39 tests] --> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9
+  T[tests/ 44 tests] --> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9
 ```
 
 ## Known limitations (honest scope)
 
-- The CAN project is a byte-packing teaching demo: RPM is packed into a
-  single byte, so decoded RPM wraps above ~64×0.25·255. It is not a
-  bit-accurate DBC decoder. See AUDIT.md.
+- The CAN project uses a simplified signal map (not a full DBC file), but
+  Engine RPM is now a true 16-bit OBD-II PID 0x0C signal; a hardware
+  transport seam (`hardware_interface.py`: mock DictTransport + optional
+  python-can backend) is included for HIL work. See AUDIT.md / OPERATIONS.md.
 - Simulations are deterministic teaching models (seeded RNG), not
   hardware-in-the-loop validated controllers.
 
@@ -145,6 +149,7 @@ flowchart LR
 
 - [AUDIT.md](AUDIT.md) — detection evidence, findings P1/P2, fixes, assumptions
 - [BENCHMARKS.md](BENCHMARKS.md) — before/after quality gates + runtime table and method
+- [OPERATIONS.md](OPERATIONS.md) — deploy/rollback/branch-protection runbook
 - [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 Requirements: Python 3.10+. License: Apache-2.0 (see [LICENSE](LICENSE)).

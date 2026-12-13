@@ -124,3 +124,58 @@ def test_runner_json_export_with_tuple_result(tmp_path):
 def test_runner_rejects_unknown_kwarg():
     r = run_tool("--project", "bms", "--kw", '{"nope": 1}')
     assert r.returncode != 0
+
+
+# --- v1.3 completion: 16-bit CAN RPM, GPS dt, CAN hardware transport ----------
+
+
+def test_can_rpm_16bit_roundtrip_above_255(can):
+    # 3000 rpm = 12000 raw > 255: impossible on the old single-byte packing.
+    frame = can.encode_frame(0x0C, 3000.0 / 0.25)
+    name, value, unit = can.decode_frame(0x0C, frame)
+    assert (name, unit) == ("Engine_RPM", "rpm")
+    assert value == pytest.approx(3000.0)
+
+
+def test_can_rpm_clips_at_16bit_max(can):
+    frame = can.encode_frame(0x0C, 999_999.0)
+    _, value, _ = can.decode_frame(0x0C, frame)
+    assert value == pytest.approx(65535 * 0.25)
+
+
+def test_can_misfire_warning_fires_on_real_rpm_scale(can):
+    wide, dtcs = can.simulate_drive_cycle(duration_s=30, seed=3)
+    assert wide.Engine_RPM.max() > 1000  # real rpm scale, not wrapped bytes
+    findings = can.run_diagnostics(wide, dtcs)
+    assert any(level == "WARNING" for level, _ in findings)
+
+
+def test_gps_filter_velocity_correction_scales_with_dt(flight):
+    f = flight.GPSPositionFilter(alpha=0.6, beta=0.3)
+    f.pos[:] = 0.0
+    f.vel[:] = 0.0
+    f.correct(np.array([10.0, 0.0]), dt=0.2)
+    # vel += beta * residual / dt = 0.3 * (10 - 6) / 0.2 ... residual after
+    # no predict: residual = 10, pos moves first in this implementation? No:
+    # residual computed before pos update, so vel = 0.3*10/0.2 = 15.
+    assert f.vel[0] == pytest.approx(15.0)
+    assert f.pos[0] == pytest.approx(6.0)
+
+
+def test_can_hardware_transport_dict_loopback():
+    import importlib.util
+
+    can_dir = ROOT / "real_time_control_systems" / "03_can_bus_diagnostics"
+    sys.path.insert(0, str(can_dir))
+    try:
+        spec = importlib.util.spec_from_file_location("hw_iface", can_dir / "hardware_interface.py")
+        assert spec is not None and spec.loader is not None
+        hw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hw)
+        bus = hw.DictTransport()
+        hw.send_signal(bus, 0x0C, 3000.0, 0.25)
+        name, value, _ = hw.read_signal(bus, 0x0C)
+        assert (name, value) == ("Engine_RPM", pytest.approx(3000.0))
+        assert hw.read_signal(bus, 0x0C) is None  # queue drained
+    finally:
+        sys.path.remove(str(can_dir))

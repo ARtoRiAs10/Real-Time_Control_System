@@ -28,7 +28,7 @@ class PID:
         return float(np.clip(out, *self.out_limits))
 
 
-ALARM_LIMITS = {
+ALARM_LIMITS: dict[str, dict[str, float]] = {
     "temperature": {"low": 40, "high": 90, "high_high": 98},
     "pressure": {"low": 1.5, "high": 8.5, "high_high": 9.5},
     "level": {"low": 10, "high": 90, "high_high": 97},

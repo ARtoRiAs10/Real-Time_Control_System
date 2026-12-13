@@ -23,3 +23,10 @@ streamlit run streamlit_app.py
 Uses a simplified signal map instead of a full DBC file, and a virtual bus instead of
 python-can's real SocketCAN/USB-CAN interfaces. To connect to a real vehicle, swap the
 `simulate_drive_cycle` frame source for `python-can`'s `Bus.recv()` on a physical interface.
+
+## Hardware transport (v1.3)
+`hardware_interface.py` is the HIL seam: `DictTransport` (in-memory mock bus used
+by CI/tests) and `PythonCanTransport` (optional `python-can`; virtual bus or a real
+channel such as PEAK/socketcan — `pip install python-can` only when needed).
+Engine RPM is a proper 16-bit little-endian OBD-II PID 0x0C signal (0.25 rpm/bit),
+so decoded RPM covers the real range (0–16,383 rpm) with no byte-wrap.

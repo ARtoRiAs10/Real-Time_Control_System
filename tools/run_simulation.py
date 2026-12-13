@@ -38,6 +38,7 @@ PROJECTS = {
 def load_module(name):
     rel, _ = PROJECTS[name]
     spec = importlib.util.spec_from_file_location(f"rtcs_{name}", BASE / rel)
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

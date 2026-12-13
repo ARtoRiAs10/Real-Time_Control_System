@@ -1,4 +1,4 @@
-.PHONY: test lint format bench smoke list clean
+.PHONY: test lint format bench smoke list clean boot typecheck
 
 test:
 	python3 -m pytest -q --cov=real_time_control_systems --cov-report=term
@@ -6,6 +6,12 @@ test:
 lint:
 	ruff check .
 	ruff format --check .
+
+typecheck:
+	mypy real_time_control_systems tools benchmarks scripts tests
+
+boot:
+	python3 scripts/boot_test_dashboards.py
 
 format:
 	ruff format .
